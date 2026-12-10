@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QR Code Generator</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --card: #1a2130;
+    --card2: #232c3d;
+    --line: #313c52;
+    --text: #e8edf5;
+    --muted: #9aa7bd;
+    --accent: #f59e0b;
+    --accent2: #10b981;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+    background: linear-gradient(160deg, #0f1420, #141b2b);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 24px;
+    margin: 0 0 4px;
+    text-align: center;
+  }
+  .sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card h2 {
+    font-size: 15px;
+    margin: 0 0 16px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field { margin-bottom: 14px; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #1a1205; }
+  .btn-primary:hover { background: #fbb42b; }
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--text);
+    margin-top: 10px;
+  }
+  .btn-ghost:hover { border-color: var(--muted); }
+  .btn-download { background: var(--accent2); color: #042017; }
+  .btn-download:hover { background: #14c58f; }
+  .preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    text-align: center;
+  }
+  .qr-box {
+    background: #fff;
+    padding: 18px;
+    border-radius: 10px;
+    display: inline-block;
+    line-height: 0;
+  }
+  #qrcode img, #qrcode canvas { display: block; }
+  .placeholder { color: var(--muted); font-size: 14px; }
+  .data-preview {
+    width: 100%;
+    margin-top: 16px;
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: pre-wrap;
+    text-align: left;
+    line-height: 1.6;
+    max-height: 170px;
+    overflow: auto;
+  }
+  .opt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 4px; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>QR Code Generator</h1>
+  <div class="sub">নিচে তথ্যগুলো দিন → Generate চাপুন → QR কোডের PNG ইমেজ ডাউনলোড করুন</div>
+
+  <div class="grid">
+    <!-- INPUT CARD -->
+    <div class="card">
+      <h2>তথ্য ইনপুট</h2>
+
+      <div class="field">
+        <label>Taxpayer's Name</label>
+        <input id="name" type="text" placeholder="Md. Asadujjaman" />
+      </div>
+
+      <div class="field">
+        <label>DOB (Date of Birth)</label>
+        <input id="dob" type="text" placeholder="29/05/2000" />
+      </div>
+
+      <div class="field">
+        <label>Father's Name</label>
+        <input id="father" type="text" placeholder="Md.Shahjahan Hawlader" />
+      </div>
+
+      <div class="field">
+        <label>TIN</label>
+        <input id="tin" type="text" placeholder="492026440617" />
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Date</label>
+          <input id="date" type="text" placeholder="11/04/2020" />
+        </div>
+        <div class="field">
+          <label>Zone</label>
+          <input id="zone" type="text" placeholder="Barishal" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Circle</label>
+        <input id="circle" type="text" placeholder="Circle-003" />
+      </div>
+
+      <div class="opt-row">
+        <div class="field">
+          <label>Image Size (px)</label>
+          <select id="size">
+            <option value="300">300 × 300</option>
+            <option value="400" selected>400 × 400</option>
+            <option value="512">512 × 512</option>
+            <option value="800">800 × 800</option>
+            <option value="1024">1024 × 1024</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Error Correction</label>
+          <select id="ecc">
+            <option value="L">L (Low)</option>
+            <option value="M">M (Medium)</option>
+            <option value="Q">Q (Quartile)</option>
+            <option value="H" selected>H (High)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="generate">Generate QR Code</button>
+      <button class="btn btn-ghost" id="clear">Clear</button>
+    </div>
+
+    <!-- PREVIEW CARD -->
+    <div class="card">
+      <h2>আউটপুট</h2>
+      <div class="preview">
+        <div id="qrcode" class="qr-box" style="display:none;"></div>
+        <div id="placeholder" class="placeholder">এখনো QR তৈরি হয়নি।<br>বাম পাশে তথ্য দিয়ে Generate চাপুন।</div>
+        <div class="data-preview" id="dataPreview" style="display:none;"></div>
+        <button class="btn btn-download" id="download" style="display:none;">⬇ Download PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let currentCanvas = null;
+
+  function buildText() {
+    const lines = [];
+    const name   = $('name').value.trim();
+    const dob    = $('dob').value.trim();
+    const father = $('father').value.trim();
+    const tin    = $('tin').value.trim();
+    const date   = $('date').value.trim();
+    const zone   = $('zone').value.trim();
+    const circle = $('circle').value.trim();
+
+    if (name)   lines.push("Taxpayer's Name : " + name);
+    if (dob)    lines.push("DOB : " + dob);
+    if (father) lines.push("Father's Name : " + father);
+    if (tin)    lines.push("TIN : " + tin);
+    if (date)   lines.push("Date : " + date);
+    if (zone)   lines.push("Zone : " + zone);
+    if (circle) lines.push("Circle : " + circle);
+
+    return lines.join("\n");
+  }
+
+  function generate() {
+    const text = buildText();
+    if (!text) {
+      alert("অন্তত একটি ফিল্ড পূরণ করুন।");
+      return;
+    }
+
+    const size = parseInt($('size').value, 10);
+    const eccMap = { L: QRCode.CorrectLevel.L, M: QRCode.CorrectLevel.M, Q: QRCode.CorrectLevel.Q, H: QRCode.CorrectLevel.H };
+    const ecc = eccMap[$('ecc').value];
+
+    const box = $('qrcode');
+    box.innerHTML = "";
+
+    new QRCode(box, {
+      text: text,
+      width: size,
+      height: size,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: ecc
+    });
+
+    // qrcodejs renders a canvas (and a fallback img). Grab the canvas.
+    setTimeout(() => {
+      currentCanvas = box.querySelector("canvas");
+      // remove the fallback <img> so only the (logo-drawn) canvas shows
+      const img = box.querySelector("img");
+      if (img) img.style.display = "none";
+      if (currentCanvas) drawNBRLogo(currentCanvas, size);
+      box.style.display = "inline-block";
+      $('placeholder').style.display = "none";
+      const dp = $('dataPreview');
+      dp.style.display = "block";
+      dp.textContent = text;
+      $('download').style.display = "block";
+    }, 60);
+  }
+
+  // Draw the red "NBR" logo in the centre of the QR canvas
+  function drawNBRLogo(canvas, size) {
+    const ctx = canvas.getContext("2d");
+    const letters = ["N", "B", "R"];
+
+    // scale logo to QR size
+    const tile = Math.round(size * 0.058);   // size of each red square
+    const gap  = Math.round(tile * 0.14);    // gap between squares
+    const radius = Math.round(tile * 0.22);  // rounded corner
+    const totalW = letters.length * tile + (letters.length - 1) * gap;
+    const startX = (size - totalW) / 2;
+    const y = (size - tile) / 2;
+
+    // white padding behind the logo so QR modules don't touch it
+    const pad = Math.round(tile * 0.18);
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, startX - pad, y - pad, totalW + pad * 2, tile + pad * 2, radius);
+    ctx.fill();
+
+    ctx.font = "bold " + Math.round(tile * 0.72) + "px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let i = 0; i < letters.length; i++) {
+      const x = startX + i * (tile + gap);
+      ctx.fillStyle = "#c81420";            // red square
+      roundRect(ctx, x, y, tile, tile, radius);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";            // white letter
+      ctx.fillText(letters[i], x + tile / 2, y + tile / 2 + tile * 0.02);
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function download() {
+    if (!currentCanvas) return;
+    const link = document.createElement("a");
+    const nameVal = $('name').value.trim().replace(/[^a-z0-9]+/gi, "_") || "qrcode";
+    link.download = nameVal + "_qr.png";
+    link.href = currentCanvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function clearAll() {
+    ['name','dob','father','tin','date','zone','circle'].forEach(id => $(id).value = "");
+    $('qrcode').innerHTML = "";
+    $('qrcode').style.display = "none";
+    $('dataPreview').style.display = "none";
+    $('download').style.display = "none";
+    $('placeholder').style.display = "block";
+    currentCanvas = null;
+  }
+
+  $('generate').addEventListener('click', generate);
+  $('download').addEventListener('click', download);
+  $('clear').addEventListener('click', clearAll);
+</script>
+</body>
+</html>
